@@ -517,6 +517,129 @@
       font-size: 12px;
       color: var(--muted);
     }
+
+    /* ---------- FİYONK PATLAMASI ---------- */
+    #bowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    /* ---------- KATILIM (LCV) FORMU ---------- */
+    .rsvp-intro {
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .rsvp-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--forest);
+      margin-bottom: 6px;
+    }
+    .field input[type="text"] {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input[type="text"]:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(92, 116, 97, 0.15);
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .field-error {
+      font-size: 12px;
+      color: #b4372f;
+      margin-top: 5px;
+      display: none;
+    }
+    .field.invalid input[type="text"] { border-color: #c9473e; }
+    .field.invalid .field-error { display: block; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+    }
+    .stepper button {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--forest);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stepper button:disabled { opacity: 0.4; cursor: default; }
+    .stepper-value {
+      flex: 1;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--forest);
+      font-variant-numeric: tabular-nums;
+    }
+    .rsvp-submit[disabled] { opacity: 0.7; cursor: wait; }
+
+    .rsvp-success {
+      display: none;
+      text-align: center;
+      padding: 8px 4px 2px;
+    }
+    .rsvp-success.show { display: block; }
+    .rsvp-success-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      background: var(--sage-soft);
+      border: 1px solid rgba(92, 116, 97, 0.25);
+    }
+    .rsvp-success-title {
+      font-size: 26px;
+      color: var(--forest);
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+    .rsvp-success-text {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0 0 14px;
+    }
   </style>
 </head>
 <body>
@@ -629,13 +752,54 @@
       </div>
     </section>
 
+    <!-- KATILIM (LCV) FORMU -->
+    <section id="rsvp" class="section-card">
+      <div class="eyebrow" style="text-align:center;">Lütfen Cevap Veriniz</div>
+      <h2 class="section-title serif">Katılım Bildirimi</h2>
+      <p class="rsvp-intro">
+        Hazırlıklarımızı planlayabilmemiz için katılım durumunuzu bizimle paylaşır mısınız?
+      </p>
+
+      <form id="rsvpForm" class="rsvp-form" novalidate>
+        <div class="field" id="nameField">
+          <label for="rsvpName">Ad Soyad</label>
+          <input id="rsvpName" type="text" autocomplete="name" maxlength="80" placeholder="Örn. Ayşe Yılmaz" />
+          <div class="field-error">Lütfen adınızı ve soyadınızı birlikte yazın.</div>
+        </div>
+
+        <div class="field">
+          <label>Kaç kişi katılacaksınız?</label>
+          <div class="stepper">
+            <button type="button" id="countMinus" aria-label="Kişi sayısını azalt">−</button>
+            <div class="stepper-value"><span id="countValue">1</span> kişi</div>
+            <button type="button" id="countPlus" aria-label="Kişi sayısını artır">+</button>
+          </div>
+          <div class="field-hint">Siz dahil toplam katılımcı sayısını seçin.</div>
+        </div>
+
+        <button type="submit" id="rsvpSubmit" class="btn-primary rsvp-submit">✓ Katılım Sağlıyorum</button>
+      </form>
+
+      <div id="rsvpSuccess" class="rsvp-success" role="status" aria-live="polite">
+        <div class="rsvp-success-icon">🎀</div>
+        <p class="rsvp-success-title serif">Teşekkür ederiz!</p>
+        <p id="rsvpSuccessText" class="rsvp-success-text"></p>
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+          <a id="rsvpWaLink" href="#" target="_blank" rel="noopener noreferrer" class="wa-btn" style="display:none;max-width:320px;">
+            💬 Katılımı WhatsApp ile İlet
+          </a>
+          <button type="button" id="rsvpEditBtn" class="btn-secondary">✏️ Bilgileri Güncelle</button>
+        </div>
+      </div>
+    </section>
+
     <!-- KARŞILAMA VİDEOSU ÖZET KARTI -->
     <section class="section-card">
       <div class="replay-wrap">
         <img src="og-cover.jpg" alt="Selin ve Onur karşılama videosu" class="replay-thumb" />
         <div style="flex:1;">
           <div class="eyebrow">Karşılama Videosu</div>
-          <div class="serif" style="font-size:21px;font-weight:600;color:var(--forest);margin:2px 0 6px;">Chippy &amp; Chippette ile Düğün Hikâyemiz</div>
+          <div class="serif" style="font-size:21px;font-weight:600;color:var(--forest);margin:2px 0 6px;">Onur &amp; Selin ile Düğün Hikâyemiz</div>
           <button id="replayVideoBtn2" class="btn-secondary" style="padding:8px 14px;font-size:12px;">▶ Videoyu Tekrar İzle</button>
         </div>
       </div>
@@ -660,8 +824,22 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <canvas id="bowCanvas" aria-hidden="true"></canvas>
 
   <script>
+    /* =====================================================================
+       KATILIM FORMU AYARLARI (Google Forms)
+       Google Form oluşturulduktan sonra bu 3 değer doldurulur.
+       Yanıtlar Google Forms > "Yanıtlar" sekmesinde ve bağlı E-Tablo'da görünür.
+       ===================================================================== */
+    const RSVP_CONFIG = {
+      scriptUrl: "https://script.google.com/macros/s/AKfycbxxQxpxqE1_C-EeeFc5TZ6XKMG7CrRLGfsddVFBONk6t9B0MhefqNs0MtQRH8L9BPWS/exec",
+      formActionUrl: "", // İsteğe bağlı: Google Forms formResponse URL'si
+      nameEntry: "",     // örn. entry.123456789
+      countEntry: "",    // örn. entry.987654321
+      whatsappPhone: ""  // İsteğe bağlı: örn. "905XXXXXXXXX" (boş bırakılırsa kişi seçtirir)
+    };
+
     const MAP_URL = "https://www.google.com/maps/place/Liv+KIR+GARDEN/@37.7664768,29.1145252,16z/data=!4m14!1m7!3m6!1s0x14c73e674daeb6e7:0x2017f8f0831f0ed!2sLiv+KIR+GARDEN!8m2!3d37.7664768!4d29.1179908!16s%2Fg%2F11c18psf5x!3m5!1s0x14c73e674daeb6e7:0x2017f8f0831f0ed!8m2!3d37.7664768!4d29.1179908!16s%2Fg%2F11c18psf5x?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D";
 
     const introOverlay = document.getElementById("introOverlay");
@@ -712,6 +890,138 @@
       videoStage.setAttribute("aria-hidden", "true");
       introOverlay.classList.add("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
+      // Davetiye açılırken sağdan ve soldan fiyonk patlaması
+      setTimeout(burstBows, 350);
+    }
+
+    /* ---------- FİYONK PATLAMASI (sağ + sol) ---------- */
+    const bowCanvas = document.getElementById("bowCanvas");
+    const bowCtx = bowCanvas.getContext("2d");
+    const BOW_COLORS = ["#a64bd6", "#c86ee6", "#e89ad0", "#f2b8cf", "#e5cf9c", "#c9a24f", "#ffffff", "#ef7aa0"];
+    let bowParticles = [];
+    let bowRaf = null;
+    let bowLastTs = 0;
+
+    function resizeBowCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bowCanvas.width = Math.round(window.innerWidth * dpr);
+      bowCanvas.height = Math.round(window.innerHeight * dpr);
+      bowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeBowCanvas);
+
+    function spawnBowWave(count) {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const scale = Math.max(0.75, Math.min(1.25, H / 800));
+      ["left", "right"].forEach(side => {
+        for (let i = 0; i < count; i++) {
+          // Sol köşeden sağ-yukarı, sağ köşeden sol-yukarı fırlat
+          const angleDeg = 35 + Math.random() * 45;           // 35°–80° arası
+          const rad = angleDeg * Math.PI / 180;
+          const speed = (780 + Math.random() * 620) * scale;   // px/sn
+          const dir = side === "left" ? 1 : -1;
+          bowParticles.push({
+            x: side === "left" ? -12 : W + 12,
+            y: H * (0.68 + Math.random() * 0.14),
+            vx: Math.cos(rad) * speed * dir,
+            vy: -Math.sin(rad) * speed,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 9,
+            size: (12 + Math.random() * 14) * scale,
+            color: BOW_COLORS[Math.floor(Math.random() * BOW_COLORS.length)],
+            isBow: Math.random() < 0.62,                       // geri kalanı küçük konfeti
+            wobble: Math.random() * Math.PI * 2,
+            life: 0
+          });
+        }
+      });
+    }
+
+    function drawBow(p) {
+      const s = p.size;
+      bowCtx.save();
+      bowCtx.translate(p.x, p.y);
+      bowCtx.rotate(p.rot);
+      bowCtx.fillStyle = p.color;
+      bowCtx.strokeStyle = "rgba(60, 30, 70, 0.18)";
+      bowCtx.lineWidth = 1;
+      if (p.isBow) {
+        // Sol kanat
+        bowCtx.beginPath();
+        bowCtx.moveTo(0, 0);
+        bowCtx.bezierCurveTo(-s * 0.95, -s * 0.85, -s * 1.15, s * 0.6, 0, s * 0.12);
+        bowCtx.fill(); bowCtx.stroke();
+        // Sağ kanat
+        bowCtx.beginPath();
+        bowCtx.moveTo(0, 0);
+        bowCtx.bezierCurveTo(s * 0.95, -s * 0.85, s * 1.15, s * 0.6, 0, s * 0.12);
+        bowCtx.fill(); bowCtx.stroke();
+        // Kurdele uçları
+        bowCtx.beginPath();
+        bowCtx.moveTo(-s * 0.08, s * 0.1);
+        bowCtx.lineTo(-s * 0.42, s * 0.85);
+        bowCtx.lineTo(-s * 0.18, s * 0.78);
+        bowCtx.closePath();
+        bowCtx.moveTo(s * 0.08, s * 0.1);
+        bowCtx.lineTo(s * 0.42, s * 0.85);
+        bowCtx.lineTo(s * 0.18, s * 0.78);
+        bowCtx.closePath();
+        bowCtx.fill();
+        // Düğüm
+        bowCtx.beginPath();
+        bowCtx.arc(0, s * 0.04, s * 0.2, 0, Math.PI * 2);
+        bowCtx.fillStyle = "rgba(255,255,255,0.35)";
+        bowCtx.fill();
+        bowCtx.beginPath();
+        bowCtx.arc(0, s * 0.04, s * 0.16, 0, Math.PI * 2);
+        bowCtx.fillStyle = p.color;
+        bowCtx.fill();
+      } else {
+        // Küçük konfeti şeridi
+        bowCtx.fillRect(-s * 0.32, -s * 0.12, s * 0.64, s * 0.24);
+      }
+      bowCtx.restore();
+    }
+
+    function bowLoop(ts) {
+      const dt = Math.min(0.033, (ts - bowLastTs) / 1000 || 0.016);
+      bowLastTs = ts;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      bowCtx.clearRect(0, 0, W, H);
+
+      const gravity = 1350;
+      bowParticles = bowParticles.filter(p => p.y < H + 60 && p.life < 6);
+      for (const p of bowParticles) {
+        p.life += dt;
+        p.vy += gravity * dt;
+        p.vx *= Math.pow(0.55, dt);           // hava sürtünmesi
+        p.vy = Math.min(p.vy, 520);           // süzülerek düşsün
+        p.wobble += dt * 6;
+        p.x += (p.vx + Math.sin(p.wobble) * 40) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vrot * dt;
+        drawBow(p);
+      }
+
+      if (bowParticles.length > 0) {
+        bowRaf = requestAnimationFrame(bowLoop);
+      } else {
+        bowCtx.clearRect(0, 0, W, H);
+        bowRaf = null;
+      }
+    }
+
+    function burstBows() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      resizeBowCanvas();
+      spawnBowWave(26);
+      setTimeout(() => spawnBowWave(16), 260);
+      if (!bowRaf) {
+        bowLastTs = performance.now();
+        bowRaf = requestAnimationFrame(bowLoop);
+      }
     }
 
     openInviteBtn.addEventListener("click", openWelcomeVideo);
@@ -816,6 +1126,132 @@
     copyInviteMsgBtn.addEventListener("click", () => {
       copyText(buildWhatsAppMessage(), "WhatsApp davet mesajı kopyalandı!");
     });
+
+    /* ---------- KATILIM (LCV) FORMU ---------- */
+    const rsvpForm = document.getElementById("rsvpForm");
+    const rsvpName = document.getElementById("rsvpName");
+    const nameField = document.getElementById("nameField");
+    const countValueEl = document.getElementById("countValue");
+    const countMinus = document.getElementById("countMinus");
+    const countPlus = document.getElementById("countPlus");
+    const rsvpSubmit = document.getElementById("rsvpSubmit");
+    const rsvpSuccess = document.getElementById("rsvpSuccess");
+    const rsvpSuccessText = document.getElementById("rsvpSuccessText");
+    const rsvpWaLink = document.getElementById("rsvpWaLink");
+    const rsvpEditBtn = document.getElementById("rsvpEditBtn");
+    const RSVP_STORAGE_KEY = "selin-onur-rsvp";
+    const MIN_COUNT = 1;
+    const MAX_COUNT = 10;
+    let guestCount = 1;
+
+    function renderCount() {
+      countValueEl.textContent = String(guestCount);
+      countMinus.disabled = guestCount <= MIN_COUNT;
+      countPlus.disabled = guestCount >= MAX_COUNT;
+    }
+    countMinus.addEventListener("click", () => { guestCount = Math.max(MIN_COUNT, guestCount - 1); renderCount(); });
+    countPlus.addEventListener("click", () => { guestCount = Math.min(MAX_COUNT, guestCount + 1); renderCount(); });
+    renderCount();
+
+    function isValidFullName(value) {
+      const parts = value.trim().split(/\s+/).filter(Boolean);
+      return parts.length >= 2 && parts.every(p => p.length >= 2);
+    }
+
+    rsvpName.addEventListener("input", () => {
+      if (isValidFullName(rsvpName.value)) nameField.classList.remove("invalid");
+    });
+
+    function buildRsvpWhatsAppUrl(data) {
+      const msg = [
+        "🎀 *Selin & Onur Düğün Katılım Bildirimi*",
+        "✅ Katılım sağlıyorum!",
+        `👤 Ad Soyad: ${data.name}`,
+        `👥 Katılacak Kişi Sayısı: ${data.count} kişi`
+      ].join("\n");
+      const phone = (RSVP_CONFIG.whatsappPhone || "").replace(/\D/g, "");
+      return phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    function showRsvpSuccess(data, usedCloudBackend) {
+      if (usedCloudBackend) {
+        rsvpSuccessText.textContent =
+          `${data.name}, ${data.count} kişilik katılım bildiriminiz kaydedildi. Sizi aramızda görmek için sabırsızlanıyoruz!`;
+        rsvpWaLink.style.display = "none";
+      } else {
+        rsvpSuccessText.textContent =
+          `${data.name}, ${data.count} kişilik katılım bilginiz hazırlandı. Bize ulaşması için aşağıdaki düğmeyle WhatsApp'tan gönderebilirsiniz:`;
+        rsvpWaLink.href = buildRsvpWhatsAppUrl(data);
+        rsvpWaLink.style.display = "inline-flex";
+      }
+      rsvpForm.style.display = "none";
+      rsvpSuccess.classList.add("show");
+    }
+
+    function isGoogleFormConfigured() {
+      return Boolean(RSVP_CONFIG.formActionUrl && RSVP_CONFIG.nameEntry && RSVP_CONFIG.countEntry);
+    }
+
+    rsvpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = rsvpName.value.trim().replace(/\s+/g, " ");
+      if (!isValidFullName(name)) {
+        nameField.classList.add("invalid");
+        rsvpName.focus();
+        return;
+      }
+
+      const data = { name, count: guestCount, at: new Date().toISOString() };
+      rsvpSubmit.disabled = true;
+      rsvpSubmit.textContent = "Kaydediliyor...";
+      try {
+        let sentToCloud = false;
+        if (RSVP_CONFIG.scriptUrl) {
+          await fetch(RSVP_CONFIG.scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(data)
+          });
+          sentToCloud = true;
+        } else if (isGoogleFormConfigured()) {
+          const body = new URLSearchParams();
+          body.append(RSVP_CONFIG.nameEntry, name);
+          body.append(RSVP_CONFIG.countEntry, String(guestCount));
+          await fetch(RSVP_CONFIG.formActionUrl, { method: "POST", mode: "no-cors", body });
+          sentToCloud = true;
+        }
+
+        const stored = { ...data, sentToCloud };
+        try { localStorage.setItem(RSVP_STORAGE_KEY, JSON.stringify(stored)); } catch {}
+        showRsvpSuccess(data, sentToCloud);
+        burstBows();
+      } catch {
+        showToast("Bağlantı hatası, lütfen tekrar deneyin.");
+      } finally {
+        rsvpSubmit.disabled = false;
+        rsvpSubmit.textContent = "✓ Katılım Sağlıyorum";
+      }
+    });
+
+    rsvpEditBtn.addEventListener("click", () => {
+      rsvpSuccess.classList.remove("show");
+      rsvpForm.style.display = "";
+      rsvpName.focus();
+    });
+
+    // Daha önce bildirim yapan misafire teşekkür mesajını göster
+    try {
+      const saved = JSON.parse(localStorage.getItem(RSVP_STORAGE_KEY) || "null");
+      if (saved && saved.name) {
+        rsvpName.value = saved.name;
+        guestCount = Math.min(MAX_COUNT, Math.max(MIN_COUNT, Number(saved.count) || 1));
+        renderCount();
+        showRsvpSuccess(saved, Boolean(saved.sentToCloud));
+      }
+    } catch {}
   </script>
 </body>
 </html>
